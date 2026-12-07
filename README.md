@@ -27,4 +27,10 @@ Importing leaves the original in its source app. Exports are ordinary decrypted 
 
 ## Package and verification
 
-Download the versioned tarball from GitHub Releases and extract with `tar -xzf itspsr-pocketfold-ios-0.1.0.tgz`. Serve the extracted `package/app/` directory over HTTPS. For developers, run `node --test tests/*.cjs` and `npm pack` at the repository root. Apache License 2.0.
+Download the versioned tarball from GitHub Releases and extract with `tar -xzf itspsr-pocketfold-ios-0.2.0.tgz`. Serve the extracted `package/app/` directory over HTTPS. For developers, run `node --test tests/*.cjs` and `npm pack` at the repository root. Apache License 2.0.
+
+## Device unlock and imports in v0.2
+
+Unlock the existing vault with its passphrase, expand **Device unlock settings**, and choose **Set up device unlock**. Confirm enrollment with the vault passphrase and a second device prompt. Compatible platform passkeys use the WebAuthn PRF extension to encrypt a local copy of the vault key. The operating system chooses the available verification method. Providers without PRF support can still use the original passphrase. Disabling device unlock removes the local wrapped key. Passkeys may sync through your credential provider, while encrypted files remain in this installation.
+
+Select one or several files to see read progress, encryption, saving and the final saved count. The vault locks when hidden and after two minutes without interaction. If the system file picker backgrounds the app, unlock again to finish the selection. Switching away during an active import can interrupt the batch; check the list before retrying. To pick up the update, close all running copies and reopen online. Keep your site data to preserve your existing files.

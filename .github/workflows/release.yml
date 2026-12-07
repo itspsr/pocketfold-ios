@@ -17,6 +17,15 @@ jobs:
           node-version: 22
           registry-url: https://npm.pkg.github.com
       - run: node --test tests/*.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check vault UI in WebKit
+        run: |
+          python -m pip install playwright==1.55.0
+          python -m playwright install --with-deps webkit
+          python -m http.server 8080 --bind 127.0.0.1 --directory app &
+          python tests/webkit.py
       - run: npm pack
       - name: Release tagged source and app package
         env:

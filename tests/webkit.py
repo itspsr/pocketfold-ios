@@ -1,0 +1,25 @@
+"""Exercise the shipped UI in desktop WebKit with an iPhone-sized viewport."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as playwright:
+    browser = playwright.webkit.launch()
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.goto("http://localhost:8080")
+    password = "sample-only-test-passphrase"
+    page.locator("#pass").fill(password)
+    page.locator("#confirmPass").fill(password)
+    page.get_by_role("button", name="Create vault").click()
+    content = b"PocketFold example file"
+    page.locator("#file").set_input_files(
+        {"name": "example.txt", "mimeType": "text/plain", "buffer": content}
+    )
+    page.get_by_text("Saved 1 of 1 to this device.").wait_for()
+    page.get_by_role("button", name="Lock vault").click()
+    page.reload()
+    page.locator("#pass").fill(password)
+    page.get_by_role("button", name="Unlock vault").click()
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Export copy").click()
+    assert Path(download.value.path()).read_bytes() == content
+    browser.close()
