@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [package.json, 'tests/webkit.py', '.github/workflows/release.yml']
+    paths: [package.json, 'app/**', 'tests/webkit.py', '.github/workflows/release.yml']
 permissions:
   contents: write
   packages: write

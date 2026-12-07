@@ -70,7 +70,7 @@ el('auth').onsubmit=async event=>{
   el('enter').disabled=true;
   try {
     const salt=config?.salt || saltBytes(16);
-    const key=await derive(password,salt,exportable=false);
+    const key=await derive(password,salt);
     if(config) await openBox(key,config.check);
     else {
       const fresh={salt,check:await seal(key,enc.encode('PocketFold v1'))};
