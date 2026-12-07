@@ -17,7 +17,17 @@ with sync_playwright() as playwright:
         print(page.locator("body").inner_text(), flush=True)
         raise
     content = b"PocketFold example file"
-    page.locator("#file").set_input_files(
+    def visibility(hidden):
+        page.evaluate("""hidden => {
+          Object.defineProperty(document, 'hidden', {configurable:true, value:hidden});
+          document.dispatchEvent(new Event('visibilitychange'));
+        }""", hidden)
+
+    with page.expect_file_chooser() as chooser:
+        page.locator("#file").click()
+    visibility(True)
+    visibility(False)
+    chooser.value.set_files(
         {"name": "example.txt", "mimeType": "text/plain", "buffer": content}
     )
     try:
@@ -25,7 +35,10 @@ with sync_playwright() as playwright:
     except Exception:
         print(page.locator("body").inner_text(), flush=True)
         raise
-    page.get_by_role("button", name="Lock vault").click()
+    assert page.locator("#inside").is_visible()
+    visibility(True)
+    assert page.locator("#gate").is_visible()
+    visibility(False)
     page.reload()
     page.locator("#pass").fill(password)
     page.get_by_role("button", name="Unlock vault").click()

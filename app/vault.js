@@ -2,10 +2,12 @@
 const el = id => document.getElementById(id);
 const enc = new TextEncoder(), dec = new TextDecoder();
 let db, config, activeKey, binding, enrollment, idleTimer, pendingFiles = [], generation = 0;
+let pickerDeadline = 0;
+const idleLimit = 120000;
 const platform = () => !!window.PublicKeyCredential && !!navigator.credentials;
 function resetIdle() {
   clearTimeout(idleTimer);
-  if(activeKey) idleTimer=setTimeout(lock,120000);
+  if(activeKey) idleTimer=setTimeout(lock,idleLimit);
 }
 const urls = new Set();
 const saltBytes = n => crypto.getRandomValues(new Uint8Array(n));
@@ -33,6 +35,7 @@ async function seal(key,bytes) {
 }
 function openBox(key,box) { return crypto.subtle.decrypt({name:'AES-GCM',iv:box.iv},key,box.data); }
 function lock() {
+  pickerDeadline=0;
   generation++;
   activeKey = null;
   clearTimeout(idleTimer); enrollment=null;
@@ -164,8 +167,18 @@ async function importFiles() {
   receipt.textContent='Saved '+saved+' of '+files.length+' to this device.'+(failures.length?' Failed: '+failures.join(', '):'');
   try {await listFiles();}catch{if(token===generation)el('status').textContent='Refresh to reload the file list.';}
 }
+// The native Files/Photos sheet can hide the page before delivering its result.
+el('file').onclick=()=>{
+  if(activeKey){resetIdle();pickerDeadline=Date.now()+idleLimit;}
+};
+function finishPicker(){
+  if(pickerDeadline && Date.now()>=pickerDeadline)lock();
+  pickerDeadline=0;
+}
+el('file').oncancel=finishPicker;
 el('file').onchange=async event=>{
   pendingFiles=Array.from(event.target.files);event.target.value='';
+  finishPicker();
   if(!pendingFiles.length)return;
   if(activeKey)await importFiles();
   else el('status').textContent='Unlock to finish importing the selected files.';
@@ -243,7 +256,10 @@ el('deviceUnlock').onclick=async()=>{
   }catch(e){if(token===generation)el('status').textContent=deviceError(e);}
   finally{el('deviceUnlock').disabled=false;}
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden)lock();});
+document.addEventListener('visibilitychange',()=>{
+  if(pickerDeadline && Date.now()>=pickerDeadline){lock();return;}
+  if(document.hidden && !pickerDeadline)lock();
+});
 window.addEventListener('pagehide',lock);
 init().catch(()=>{el('hint').textContent='Local storage is unavailable. Open over HTTPS or localhost with site storage enabled.';});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{el('status').textContent='Offline installation is unavailable.';});
