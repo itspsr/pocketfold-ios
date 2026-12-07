@@ -1,0 +1,31 @@
+name: Package and release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [package.json, '.github/workflows/release.yml']
+permissions:
+  contents: write
+  packages: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+      - run: node --test tests/*.cjs
+      - run: npm pack
+      - name: Release tagged source and app package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p 'require("./package.json").version')"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" *.tgz --target "$GITHUB_SHA" --title "PocketFold $tag" --notes "Installable iPhone web vault. Extract the attached package and serve package/app over HTTPS. Installation, storage limits and recovery guidance are in the README."
+          fi
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}

@@ -1,0 +1,1 @@
+{"name":"@itspsr/pocketfold-ios","version":"0.1.0","description":"Offline encrypted file vault for iPhone and iPad","license":"Apache-2.0","repository":"github:itspsr/pocketfold-ios","files":["app","README.md","LICENSE"],"keywords":["ios","iphone","encrypted-file-vault","offline","pwa","webcrypto"],"publishConfig":{"registry":"https://npm.pkg.github.com"}}
