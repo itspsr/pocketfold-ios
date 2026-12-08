@@ -1,4 +1,4 @@
-const cacheName='pocketfold-shell-v0.2.1';
+const cacheName='pocketfold-shell-v0.3.0';
 const paths=['./','./index.html','./style.css','./vault.js','./manifest.webmanifest','./icon.png'];
 const urls=paths.map(p=>new URL(p,self.registration.scope).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(urls))));

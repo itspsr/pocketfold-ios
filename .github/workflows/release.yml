@@ -22,10 +22,19 @@ jobs:
           python-version: '3.12'
       - name: Check vault UI in WebKit
         run: |
-          python -m pip install playwright==1.55.0
+          python -m pip install playwright==1.55.0 Pillow==11.3.0
           python -m playwright install --with-deps webkit
           python -m http.server 8080 --bind 127.0.0.1 --directory app &
           python tests/webkit.py
+      - name: Save verified WebKit screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/demo.gif assets/import.png
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh verified PocketFold screenshots and walkthrough"
+            git push origin HEAD:main
+          fi
       - run: npm pack
       - name: Release tagged source and app package
         env:
@@ -33,7 +42,7 @@ jobs:
         run: |
           tag="v$(node -p 'require("./package.json").version')"
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" *.tgz --target "$GITHUB_SHA" --title "PocketFold $tag" --notes "Installable iPhone web vault. Extract the attached package and serve package/app over HTTPS. Installation, storage limits and recovery guidance are in the README."
+            gh release create "$tag" *.tgz --target "$(git rev-parse HEAD)" --title "PocketFold $tag" --notes "Installable iPhone web vault. Extract the attached package and serve package/app over HTTPS. Installation, storage limits and recovery guidance are in the README."
           fi
       - run: npm publish
         env:
