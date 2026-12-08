@@ -1,0 +1,29 @@
+name: Capture PocketFold gallery
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/capture_gallery.py', '.github/workflows/gallery.yml']
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.55.0 Pillow==11.3.0
+          python -m playwright install --with-deps webkit
+          python -m http.server 8080 --bind 127.0.0.1 &
+          python scripts/capture_gallery.py
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/batch-import.png assets/locked-vault.png assets/batch-walkthrough.gif
+          if ! git diff --cached --quiet; then
+            git commit -m 'Add WebKit batch import and unlock gallery'
+            git push
+          fi
