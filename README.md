@@ -14,6 +14,14 @@ Keep selected photos and documents behind a separate passphrase on your iPhone. 
 3. Launch PocketFold from its icon while online the first time. Create your vault there with a long, unique passphrase. Use that same installed copy for future access.
 4. Tap **Import file** and pick a file up to 25 MiB. Lock the vault, reopen it, then use **Export copy** to save a decrypted copy. Try this first with a disposable file.
 
+## Import, lock and reopen
+
+These WebKit captures use two disposable text files. The receipt confirms both imports, and the walkthrough ends with those files visible after unlocking.
+
+<img src="assets/batch-import.png" alt="Two-file import receipt" width="245"> <img src="assets/locked-vault.png" alt="Vault locked after importing" width="245">
+
+[Watch the batch import and unlock GIF](assets/batch-walkthrough.gif)
+
 ## Run locally
 
 Requires Python 3. From the repository root, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory app`, then open http://localhost:8080 on that computer. For iPhone access use HTTPS. No build step or runtime dependencies.
